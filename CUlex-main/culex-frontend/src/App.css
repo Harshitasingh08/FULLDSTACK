@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+/* Doodle Illustration SVGs */
+.hero-doodle {
+  width: 100%;
+  height: 400px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Cpath d='M50 50 Q100 20 150 80 T250 100 Q300 120 350 80' class='doodle-line' stroke='%23f59e0b'/%3E%3Ccircle cx='80' cy='150' r='30' class='doodle-line' stroke='%238b5cf6'/%3E%3Cpath d='M200 200 L220 180 L240 220 L260 190' class='doodle-line' stroke='%23ec4899'/%3E%3Crect x='300' y='100' width='60' height='40' rx='10' class='doodle-line' stroke='%23f59e0b' stroke-width='3'/%3E%3Cpath d='M100 250 Q150 280 200 250 T280 240' class='doodle-line' stroke='%238b5cf6'/%3E%3C/svg%3E") no-repeat center/cover;
+}
+.ad-doodle {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M10 20 Q30 10 50 30 T80 40 Q90 50 85 60' class='doodle-line' stroke='%23f59e0b'/%3E%3Ccircle cx='20' cy='70' r='8' class='doodle-line' stroke='%23ec4899'/%3E%3Crect x='60' y='20' width='25' height='15' rx='5' stroke='%238b5cf6'/%3E%3C/svg%3E");
+  background-size: contain;
+  background-repeat: no-repeat;
+}

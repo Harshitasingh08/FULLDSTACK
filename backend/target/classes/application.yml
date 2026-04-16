@@ -1,0 +1,19 @@
+spring:
+  application:
+    name: culex-backend
+  data:
+    mongodb:
+      uri: mongodb+srv://meharshita08_db_user:harshi12345@cluster0.mzuwicd.mongodb.net/culex_db?retryWrites=true&w=majority
+
+jwt:
+  secret: ${JWT_SECRET:a_64_char_super_secure_jwt_secret_key_for_dev_purposes_only_make_it_longer_if_needed_1234567890abcdef}
+  expiration: 86400000
+
+server:
+  port: 8080
+
+logging:
+  level:
+    com.culex: DEBUG
+    org.springframework.security: DEBUG
+
