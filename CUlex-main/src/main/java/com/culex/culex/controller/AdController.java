@@ -23,8 +23,8 @@ public class AdController {
     private JwtUtil jwtUtil;
 
     @GetMapping
-    public ResponseEntity<List<Ad>> getAllAds() {
-        List<Ad> ads = adService.getAllAds();
+    public ResponseEntity<List<Ad>> getAllAds(@RequestParam(required = false) String search) {
+        List<Ad> ads = adService.searchAds(search);
         return ResponseEntity.ok(ads);
     }
 

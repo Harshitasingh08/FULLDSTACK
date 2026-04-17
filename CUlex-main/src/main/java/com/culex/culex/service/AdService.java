@@ -18,6 +18,13 @@ public class AdService {
         return adRepository.findAll();
     }
 
+    public List<Ad> searchAds(String searchTerm) {
+        if (searchTerm == null || searchTerm.trim().isEmpty()) {
+            return getAllAds();
+        }
+        return adRepository.findByNameOrDescriptionContainingIgnoreCase(searchTerm.trim());
+    }
+
     public List<Ad> getAdsByUserId(String userId) {
         return adRepository.findByUserId(userId);
     }

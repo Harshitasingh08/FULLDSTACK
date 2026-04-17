@@ -1,4 +1,4 @@
-import { useState, useEffect, Fragment } from "react";
+import { useState, useEffect, useRef, Fragment } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { mockAds } from '../data/mockAds.js';
@@ -14,17 +14,38 @@ const Dashboard = ({ isAuthenticated, setIsAuthenticated }) => {
 		address: "",
 		phoneNumber: "",
 	});
+	const [searchTerm, setSearchTerm] = useState('');
+	const searchInputRef = useRef(null);
 
-const fetchAllAds = async () => {
-	try {
-		// Use mock data for demo (API fallback)
-		setAds(mockAds);
-	} catch (error) {
-		console.error("Failed to fetch ads:", error);
-	}
-};
+	const fetchAllAds = async (search = '') => {
+		try {
+			const token = localStorage.getItem("token");
+			const url = `http://localhost:8080/api/ads${search ? `?search=${encodeURIComponent(search)}` : ''}`;
+			const response = await axios.get(url, {
+				headers: {
+					Authorization: `Bearer ${token}`,
+				},
+			});
+			setAds(response.data);
+		} catch (error) {
+			console.error("Failed to fetch ads:", error);
+			// Fallback to mock
+			let filteredMock = mockAds;
+			if (search) {
+				filteredMock = mockAds.filter(ad => 
+					ad.name.toLowerCase().includes(search.toLowerCase()) ||
+					ad.description.toLowerCase().includes(search.toLowerCase())
+				);
+			}
+			setAds(filteredMock);
+		}
+	};
 
-
+	const handleSearch = () => {
+		const term = searchInputRef.current?.value?.toLowerCase().trim() || '';
+		setSearchTerm(term);
+		fetchAllAds(term);
+	};
 
 	useEffect(() => {
 		if (isAuthenticated) {
@@ -34,7 +55,7 @@ const fetchAllAds = async () => {
 				setUser(parsedUser);
 			}
 		}
-		fetchAllAds();
+		fetchAllAds('');
 	}, [isAuthenticated]);
 
 	const handleAdChange = (e) => {
@@ -60,7 +81,7 @@ const fetchAllAds = async () => {
 				phoneNumber: "",
 			});
 			setShowAdForm(false);
-			fetchAllAds();
+			fetchAllAds(searchTerm);
 		} catch (error) {
 			console.error("Failed to post ad:", error);
 			alert("Failed to post ad");
@@ -96,7 +117,7 @@ const fetchAllAds = async () => {
 							<button onClick={handlePostAdClick} className="px-10 py-6 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-black rounded-2xl shadow-2xl hover:shadow-3xl transform hover:-translate-y-1 transition-all ad-hover text-lg">
 								✨ Post Free Ad
 							</button>
-							<button className="px-10 py-6 border-2 border-purple-300 glass-card backdrop-blur-sm hover:border-purple-400 text-gray-800 font-bold rounded-2xl shadow-xl hover:shadow-2xl transition-all ad-hover text-lg">
+							<button className="px-10 py-6 border-2 border-purple-300 glass-card backdrop-blur-sm hover:border-purple-400 text-gray-800 font-bold rounded-2xl shadow-xl hover:shadow-2xl transition-all ad-hover text-lg" onClick={handleSearch}>
 								Browse Deals
 							</button>
 						</div>
@@ -110,11 +131,14 @@ const fetchAllAds = async () => {
 					<div className="glass-card p-8 rounded-3xl shadow-2xl backdrop-blur-xl">
 						<div className="flex flex-col lg:flex-row gap-4">
 							<input
+								ref={searchInputRef}
 								type="text"
 								placeholder="📚 Search textbooks, laptops, bikes..."
+								defaultValue=""
 								className="flex-1 px-8 py-6 rounded-2xl border-2 border-purple-200/50 focus:border-purple-400 focus:outline-none glass-card backdrop-blur-md shadow-xl transition-all text-lg"
+								onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
 							/>
-							<button className="px-12 py-6 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white font-black rounded-2xl shadow-2xl hover:shadow-3xl transform hover:-translate-y-1 transition-all ad-hover text-lg">
+							<button onClick={handleSearch} className="px-12 py-6 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white font-black rounded-2xl shadow-2xl hover:shadow-3xl transform hover:-translate-y-1 transition-all ad-hover text-lg">
 								🔍 Find Now
 							</button>
 						</div>
@@ -127,13 +151,13 @@ const fetchAllAds = async () => {
 				<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 					<div className="text-center mb-20">
 						<h2 className="text-4xl md:text-5xl font-black bg-gradient-to-r from-purple-600 to-orange-500 bg-clip-text text-transparent mb-6">
-							🎯 Latest Campus Deals
+							{searchTerm ? `🔍 Results for "${searchTerm}"` : '🎯 Latest Campus Deals'}
 						</h2>
 					</div>
 					<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
 						{ads.length === 0 ? (
 							<div className="col-span-full text-center py-20">
-								<h3 className="text-2xl font-bold text-gray-500 mb-4">No ads yet</h3>
+								<h3 className="text-2xl font-bold text-gray-500 mb-4">{searchTerm ? 'No matching ads' : 'No ads yet'}</h3>
 								<button onClick={handlePostAdClick} className="px-8 py-4 bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-bold rounded-2xl shadow-xl hover:shadow-2xl transition-all">
 									Post First Ad
 								</button>
@@ -239,7 +263,7 @@ const fetchAllAds = async () => {
 								</button>
 								<button
 									type="submit"
-									className="flex-1 px-8 py-4 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-black rounded-2xl shadow-2xl hover:shadow-3xl transform hover:-translate-y-1 transition-all ad-hover text-lg"
+									className="flex-1 px-8 py-4 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold rounded-2xl shadow-2xl hover:shadow-3xl transform hover:-translate-y-1 transition-all text-lg"
 								>
 									🚀 Post Now
 								</button>
